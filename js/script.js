@@ -148,6 +148,7 @@
   // Clipboard functionality
   const ClipboardManager = {
     init() {
+      if (!document.querySelector('.snippet')) return;
       this.addCopyButtons();
       this.initializeTooltips();
       this.setupClipboard();
@@ -223,9 +224,15 @@
     },
 
     setupExternalLinks() {
-      const links = document.querySelectorAll('a[href]:not([href^="#"])');
+      const links = document.querySelectorAll('a[href]');
 
       links.forEach(link => {
+        const url = new URL(link.href, window.location.href);
+        const isExternal = ['http:', 'https:'].includes(url.protocol)
+          && url.origin !== window.location.origin;
+        const isDocument = url.pathname.toLowerCase().endsWith('.pdf');
+        if (!isExternal && !isDocument) return;
+
         link.setAttribute('target', '_blank');
         link.setAttribute('rel', 'noopener noreferrer');
       });
